@@ -1,6 +1,7 @@
 ---
 title:  "About pomodoro timer"
 date:   2015-02-24
+url: /pomodoro/about/
 ---
 
 ## Pomodoro Timer

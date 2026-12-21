@@ -1,6 +1,7 @@
 ---
 title:  "About Timelog"
 date:   2015-02-24
+url: /timelog/about/
 ---
 
 ## About Time Logger

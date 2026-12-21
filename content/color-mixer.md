@@ -1,6 +1,7 @@
 ---
 title: RGB Color Mixer
-url: /color-mixer.html
+url: /color-mixer/
+aliases: [/color-mixer.html]
 ---
   <style>
     .mixer-page {
@@ -239,30 +240,25 @@ url: /color-mixer.html
   <div class="card">
     <h2>RGB Color Mixer</h2>
     <p class="subtitle">Screens mix red, green, and blue light to make every color.</p>
-
     <div class="channel">
       <div class="channel-swatch" id="swatch-r"></div>
       <span class="channel-label" style="color:#c0392b;">Red</span>
       <input type="range" id="r-slider" min="0" max="255" value="180" step="1" oninput="update()">
       <span class="channel-val" id="val-r">180</span>
     </div>
-
     <div class="channel">
       <div class="channel-swatch" id="swatch-g"></div>
       <span class="channel-label" style="color:#1e8c45;">Green</span>
       <input type="range" id="g-slider" min="0" max="255" value="100" step="1" oninput="update()">
       <span class="channel-val" id="val-g">100</span>
     </div>
-
     <div class="channel">
       <div class="channel-swatch" id="swatch-b"></div>
       <span class="channel-label" style="color:#1a5fb4;">Blue</span>
       <input type="range" id="b-slider" min="0" max="255" value="220" step="1" oninput="update()">
       <span class="channel-val" id="val-b">220</span>
     </div>
-
     <hr>
-
     <div class="output-section">
       <div class="output-swatch" id="output-swatch"></div>
       <div class="output-info">
@@ -281,7 +277,6 @@ url: /color-mixer.html
         </div>
       </div>
     </div>
-
     <div class="components-row">
       <div class="comp-chip chip-r">
         <div class="chip-label">Red</div>
@@ -296,7 +291,6 @@ url: /color-mixer.html
         <div class="chip-val" id="pct-b"></div>
       </div>
     </div>
-
     <div class="tips">
       <div class="tips-heading">Things to try</div>
       <ul>

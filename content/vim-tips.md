@@ -4,7 +4,7 @@ last_updated: 2/16/2006
 type: legacy
 url: /vim-tips.html
 ---
-	<a href="https://josterpi.com/">[home]</a>
+<a href="https://josterpi.com/">[home]</a>
 <h2>Vim tips</h2>
 My collection of vim tips. Good things to know, or just interesting. I should use these as sigs for my email or something.<br/>
 <p>Add an introduction...</p>

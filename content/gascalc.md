@@ -1,6 +1,7 @@
 ---
 title: Gas Calculator
-url: /gascalc.html
+url: /gascalc/
+aliases: [/gascalc.html]
 ---
 <style>
 p {
@@ -28,7 +29,7 @@ input {
 }
 
 </style>
-        <script>
+<script>
 function $(id) {
     return document.getElementById(id);
 }
@@ -70,9 +71,9 @@ window.onload = function() {
     $("solve-price").onclick = price;
     $("solve-mpg").onclick = mpg;
 };
-        </script>
-        <p><label for="mpg">MPG:</label><input type="number" name="mpg" id="mpg" tabindex=1><a href="#mpg" id="solve-mpg">Solve</a></p>
-        <p><label for="price">Price of gas:</label><input type="number" name="price" id="price" tabindex=2><a href="#price" id="solve-price">Solve</a></p>
-        <p><label for="miles">Miles:</label><input type="number" name="miles" id="miles" tabindex=3><a href="#miles" id="solve-miles">Solve</a></p>
-        <p><label for="total">Total cost:</label><input type="number" name="total" id="total" tabindex=4><a href="#total" id="solve-total">Solve</a></p>
+</script>
+<p><label for="mpg">MPG:</label><input type="number" name="mpg" id="mpg" tabindex=1><a href="#mpg" id="solve-mpg">Solve</a></p>
+<p><label for="price">Price of gas:</label><input type="number" name="price" id="price" tabindex=2><a href="#price" id="solve-price">Solve</a></p>
+<p><label for="miles">Miles:</label><input type="number" name="miles" id="miles" tabindex=3><a href="#miles" id="solve-miles">Solve</a></p>
+<p><label for="total">Total cost:</label><input type="number" name="total" id="total" tabindex=4><a href="#total" id="solve-total">Solve</a></p>
 
