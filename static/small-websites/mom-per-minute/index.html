@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mom Per Minute</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: playful, warm, a little wry — a parent's tally counter
+   IDEA: a toy clicker / tally counter you'd keep on the kitchen counter
+   PICTURE: one huge coral button that bounces; live rate beside it
+   COLOUR and TYPE: sunny yellow ground, coral button, deep cocoa ink; Fredoka
+   LAYOUT: button first, stat tiles under, per-minute bars, then controls */
+:root{color-scheme:light dark;--bg:light-dark(#ffd23f,#1f1608);--ink:light-dark(#2b1d0e,#fff1d6);--soft:light-dark(#fff3c4,#2e2210);--coral:#ff5a5f;--coralD:#d63d42;--muted:light-dark(#6b5530,#c9b48e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Fredoka,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:720px;margin:0 auto;padding:clamp(18px,4vw,40px) max(4vw,16px) 48px}
+h1{font-size:clamp(30px,7vw,44px);line-height:1.05;margin:0;font-weight:700;text-wrap:balance}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<style>
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.since{color:var(--muted);font-size:15px}
+.stage{display:grid;place-items:center;padding:22px 0 10px;position:relative}
+#tap{width:min(78vw,300px);aspect-ratio:1;border-radius:50%;border:0;background:radial-gradient(circle at 35% 30%,#ff8a8d,var(--coral) 55%,var(--coralD));color:#fff;box-shadow:0 14px 0 var(--coralD),0 24px 40px rgba(0,0,0,.25);display:grid;place-content:center;gap:2px;user-select:none;touch-action:manipulation;transition:transform .08s,box-shadow .08s}
+#tap:active,#tap.hit{transform:translateY(10px);box-shadow:0 4px 0 var(--coralD),0 10px 20px rgba(0,0,0,.25)}
+#tap .n{font-size:clamp(64px,20vw,104px);font-weight:700;line-height:1}
+#tap .l{font-size:22px;font-weight:500;opacity:.95}
+.pop{position:absolute;top:30%;font-weight:700;font-size:28px;color:var(--coralD);pointer-events:none;animation:up .7s ease-out forwards}
+@keyframes up{to{transform:translateY(-70px);opacity:0}}
+.mood{text-align:center;font-size:20px;font-weight:500;margin:18px 0 4px}
+</style>
+<style>
+.seg{display:inline-flex;background:var(--soft);border-radius:999px;padding:4px;margin-top:14px}
+.seg button{border:0;background:transparent;min-height:44px;padding:0 22px;border-radius:999px;font-size:17px;font-weight:500}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+</style>
+<div class="top"><h1 id="title">Mom per minute</h1><span class="since" id="since">Tap when you hear it</span></div>
+<div class="seg" role="group" aria-label="Which word to count"><button id="w-mom" aria-pressed="true">Mom</button><button id="w-dad" aria-pressed="false">Dad</button></div>
+<div class="stage">
+  <button id="tap" aria-label="Count a mom"><span class="n" id="count">0</span><span class="l" id="tapl">“Mom!”</span></button>
+</div>
+<p class="mood" id="mood">Waiting for the first “mom”…</p>
+
+<style>
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:18px}
+.tile{background:var(--soft);border-radius:18px;padding:12px 14px}
+.tile b{display:block;font-size:clamp(24px,6vw,32px);line-height:1.1;white-space:nowrap}
+.tile span{font-size:14px;color:var(--muted)}
+.tile.hot{background:var(--coral);color:#fff}.tile.hot span{color:#ffe3e4}
+@media(max-width:420px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<div class="tiles" id="tiles"></div>
+
+<style>
+.chart{background:var(--soft);border-radius:18px;padding:14px;margin-top:14px}
+.chart h2{font-size:17px;margin:0 0 10px;font-weight:500}
+.bars{display:flex;align-items:flex-end;gap:4px;height:120px}
+.bar{flex:1;background:var(--coral);border-radius:6px 6px 2px 2px;min-height:3px;position:relative;transition:height .2s}
+.bar.now{background:var(--coralD)}
+.bar i{position:absolute;top:-18px;left:0;right:0;text-align:center;font-style:normal;font-size:12px;color:var(--muted)}
+.axis{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-top:6px}
+.empty{color:var(--muted);font-size:15px;height:120px;display:grid;place-items:center;text-align:center}
+</style>
+<div class="chart">
+  <h2 id="charth">Moms each minute, last 15 minutes</h2>
+  <div id="bars"></div>
+  <div class="axis"><span>15 min ago</span><span>now</span></div>
+</div>
+
+<style>
+.ctl{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+.ctl button{flex:1;min-height:48px;border-radius:14px;border:2px solid var(--ink);background:transparent;font-weight:500;font-size:16px}
+.ctl button:disabled{opacity:.4}
+.confirm{display:none;margin-top:10px;background:var(--soft);border-radius:14px;padding:12px 14px;font-size:16px}
+.confirm.on{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.confirm button{min-height:44px;padding:0 16px;border-radius:12px;border:0;background:var(--coral);color:#fff;font-weight:500}
+.confirm button.no{background:transparent;color:var(--ink);border:2px solid var(--ink)}
+.note{color:var(--muted);font-size:14px;margin-top:18px}
+</style>
+<div class="ctl">
+  <button id="undo">Undo last tap</button>
+  <button id="reset">Start over</button>
+</div>
+<div class="confirm" id="confirm"><span style="flex:1 1 180px" id="confirmq">Clear the mom count?</span><button id="yes">Clear it</button><button class="no" id="no">Keep</button></div>
+<p class="note">Your taps stay on this phone, so you can close the page and pick up where you left off.</p>
+
+</div>
+
+<script>
+{
+const KEYS={mom:'mpm-taps-v1',dad:'mpm-taps-dad-v1'};
+let word='mom',taps=[];
+try{if(localStorage.getItem('mpm-word')==='dad')word='dad'}catch(e){}
+const load=()=>{try{taps=JSON.parse(localStorage.getItem(KEYS[word])||'[]').filter(n=>typeof n==='number')}catch(e){taps=[]}};
+const $=id=>document.getElementById(id);
+const save=()=>{try{localStorage.setItem(KEYS[word],JSON.stringify(taps))}catch(e){}};
+const Cap=()=>word==='mom'?'Mom':'Dad';
+function setWord(w){
+  word=w;try{localStorage.setItem('mpm-word',w)}catch(e){}
+  load();
+  $('w-mom').setAttribute('aria-pressed',w==='mom');$('w-dad').setAttribute('aria-pressed',w==='dad');
+  $('title').textContent=Cap()+' per minute';document.title=Cap()+' Per Minute';
+  $('tapl').textContent='“'+Cap()+'!”';$('tap').setAttribute('aria-label','Count a '+word);
+  $('charth').textContent=Cap()+'s each minute, last 15 minutes';
+  $('confirmq').textContent='Clear the '+word+' count?';
+  $('confirm').classList.remove('on');
+  render();
+}
+
+const fmtDur=ms=>{const s=Math.max(0,Math.round(ms/1000));if(s<60)return s+'s';const m=Math.floor(s/60);if(m<60)return m+'m '+String(s%60).padStart(2,'0')+'s';return Math.floor(m/60)+'h '+(m%60)+'m'};
+const fmtRate=x=>x>=10?Math.round(x):x.toFixed(1);
+
+function stats(now){
+  const n=taps.length;
+  const last60=taps.filter(t=>now-t<=60000).length;
+  let peak=0,j=0;
+  for(let i=0;i<n;i++){while(taps[i]-taps[j]>60000)j++;peak=Math.max(peak,i-j+1)}
+  let gap=0;for(let i=1;i<n;i++)gap=Math.max(gap,taps[i]-taps[i-1]);
+  const spanMin=n?Math.max(1,(now-taps[0])/60000):0;
+  const avg=n?n/spanMin:0;
+  const avgGap=n>1?(taps[n-1]-taps[0])/(n-1):0;
+  return{n,last60,peak,gap,avg,avgGap,spanMs:n?now-taps[0]:0,sinceLast:n?now-taps[n-1]:0};
+}
+
+function mood(s){
+  if(!s.n)return'Waiting for the first “'+word+'”…';
+  if(s.sinceLast>5*60000)return'A quiet stretch. Enjoy it.';
+  const r=s.last60;
+  if(r>=10)return'Full toddler mode: '+r+' in the last minute';
+  if(r>=5)return'Very chatty: '+r+' in the last minute';
+  if(r>=2)return'Steady stream: '+r+' in the last minute';
+  if(r===1)return'Just the one in the last minute';
+  return'Holding at zero for the last minute';
+}
+
+function render(){
+  const now=Date.now(),s=stats(now);
+  $('count').textContent=s.n;
+  $('mood').textContent=mood(s);
+  $('since').textContent=s.n?'Counting for '+fmtDur(s.spanMs):'Tap when you hear it';
+  const tiles=[
+    [s.last60,'last 60 seconds',s.last60>=5],
+    [fmtRate(s.avg),'average per min'],
+    [s.peak,'busiest minute'],
+    [s.n?fmtDur(s.sinceLast):'–','since last '+word],
+    [s.n>1?fmtDur(s.avgGap):'–','typical gap'],
+    [s.n>1?fmtDur(s.gap):'–','longest quiet']
+  ];
+  $('tiles').innerHTML=tiles.map(([v,l,h])=>`<div class="tile${h?' hot':''}"><b>${v}</b><span>${l}</span></div>`).join('');
+  const buckets=Array(15).fill(0);
+  for(const t of taps){const k=Math.floor((now-t)/60000);if(k<15)buckets[14-k]++}
+  const mx=Math.max(...buckets);
+  $('bars').innerHTML=mx?'<div class="bars">'+buckets.map((b,i)=>`<div class="bar${i===14?' now':''}" style="height:${b/mx*100}%">${b?`<i>${b}</i>`:''}</div>`).join('')+'</div>'
+    :'<div class="empty">Bars will grow here as the '+word+'s roll in.</div>';
+  $('undo').disabled=!s.n;$('reset').disabled=!s.n;
+}
+
+const tap=$('tap');
+tap.addEventListener('click',()=>{
+  taps.push(Date.now());save();
+  try{navigator.vibrate&&navigator.vibrate(15)}catch(e){}
+  tap.classList.add('hit');setTimeout(()=>tap.classList.remove('hit'),90);
+  const p=document.createElement('div');p.className='pop';p.textContent='+1';
+  tap.parentNode.appendChild(p);setTimeout(()=>p.remove(),700);
+  render();
+});
+$('undo').addEventListener('click',()=>{taps.pop();save();render()});
+$('reset').addEventListener('click',()=>$('confirm').classList.add('on'));
+$('no').addEventListener('click',()=>$('confirm').classList.remove('on'));
+$('yes').addEventListener('click',()=>{taps=[];save();$('confirm').classList.remove('on');render()});
+document.addEventListener('keydown',e=>{if(e.code==='Space'&&e.target===document.body){e.preventDefault();tap.click()}});
+
+$('w-mom').addEventListener('click',()=>setWord('mom'));
+$('w-dad').addEventListener('click',()=>setWord('dad'));
+setWord(word);
+const ticker=setInterval(render,1000);
+}
+</script>
+</body>
+</html>
