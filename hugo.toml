@@ -13,6 +13,9 @@ enableRobotsTXT = true
   twitter_username = "josterpi"
   github_username = "josterpi"
 
+[frontmatter]
+  date = [":filename", ":default"]
+
 [permalinks]
   blog = "/:year/:month/:title/"
 

@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+# INSTALL
+# mkdir -p ~/.local/bin
+# ln -s "$PWD/bin/blog" ~/.local/bin/blog
+#
+# blog [kind] "Title" — new Hugo post from archetypes/<kind>.md, edit, then commit & push
+#   blog "Some thought"
+#   blog quote "Quote: Someone on something"
+set -euo pipefail
+
+kind=default
+if (( $# == 2 )); then kind=$1; shift; fi
+if (( $# != 1 )); then echo 'usage: blog [kind] "Title"' >&2; exit 1; fi
+
+title=$1
+slug=$(printf '%s' "$title" | tr '[:upper:]' '[:lower:]' \
+  | sed -E "s/['’]//g; s/[^a-z0-9]+/-/g; s/^-+|-+$//g")
+file="content/blog/$(date +%F)-$slug.md"
+
+cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/.."   # repo root, even via symlink
+[[ -f archetypes/$kind.md ]] || { echo "no archetype: archetypes/$kind.md" >&2; exit 1; }
+git pull --ff-only -q
+HUGO_TITLE=$title hugo new content --kind "$kind" "$file"
+"${EDITOR:-vim}" "$file"
+
+read -r -n1 -p "Publish? [y/N] " reply; echo
+if [[ $reply == [yY] ]]; then
+  git add "$file" && git commit -qm "Post: $title" && git push -q
+  echo "Pushed. Live in a minute or two."
+else
+  echo "Left $file uncommitted."
+fi
