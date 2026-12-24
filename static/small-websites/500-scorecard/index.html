@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="A scorecard for the card game 500 that remembers what each bid is worth.">
+<title>500 Scorecard</title>
+<style>
+  @font-face { font-family: Lora; src: url(/media/lora-regular.woff) format("woff"); }
+  @font-face { font-family: Lora; font-weight: bold; src: url(/media/lora-bold.woff) format("woff"); }
+  :root {
+    color-scheme: light dark;
+    --bg: light-dark(#fdfdfd, #14181d);
+    --text: light-dark(#111, #e9ecef);
+    --muted: light-dark(#666, #a0a8b0);
+    --line: light-dark(#e0e3e7, #2e3740);
+    --blue: #26619c;                          /* josterpi.com brand color */
+    --link: light-dark(#26619c, #8dbce8);
+    --tint: light-dark(#eaf1f8, #1e2d3c);
+    --red: light-dark(#b3261e, #ff8f85);
+    --sans: Helvetica, Arial, sans-serif;
+  }
+  *, ::before { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 18px/1.4 Lora, Georgia, serif;
+    font-variant-numeric: lining-nums tabular-nums;
+    -webkit-text-size-adjust: 100%;
+  }
+  h1, h2 { margin: 0; }
+  button {
+    font: inherit;
+    color: var(--link);
+    background: none;
+    border: 0;
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+  :focus-visible { outline: 3px solid var(--link); outline-offset: 2px; }
+
+  /* Same masthead as the rest of the site */
+  .masthead {
+    display: grid;
+    grid-template-columns: 50px 1fr;
+    gap: 14px;
+    align-items: center;
+    padding: calc(12px + env(safe-area-inset-top)) 20px 12px;
+    border-bottom: 3px solid var(--blue);
+  }
+  .masthead h1, .masthead h2 { font-size: 28px; line-height: 1.2; letter-spacing: -1px; }
+  .round { display: block; width: 50px; height: 50px; padding: 0; border-radius: 50%; }
+  .round svg { display: block; width: 100%; height: 100%; }
+
+  /* Scorecard */
+  #card { display: flex; flex-direction: column; height: 100vh; height: 100dvh; }
+  main {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: 560px;
+    padding: 14px 20px calc(8px + env(safe-area-inset-bottom));
+  }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; column-gap: 20px; }
+  .teams h2 { padding-bottom: 6px; border-bottom: 1px solid var(--blue); font: bold 19px/1.3 var(--sans); }
+  /* column-reverse keeps the newest hand at the bottom and in view */
+  #scroll { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column-reverse; }
+  #hands { flex: 1 0 auto; display: flex; flex-direction: column; justify-content: flex-end; }
+  .hand > *, .totals > * { text-align: right; padding-right: 22%; }
+  .hand > * { min-height: 43px; padding-top: 8px; padding-bottom: 8px; font-size: 19px; }
+  .hand + .hand > * { border-top: 1px solid var(--line); }
+  .neg { color: var(--red); }
+  .totals > * { padding-top: 6px; padding-bottom: 10px; border-top: 1px solid var(--blue); font-size: 32px; font-weight: bold; line-height: 1.3; }
+  .add button {
+    min-height: 50px;
+    border-radius: 4px;
+    background: var(--blue);
+    color: #fff;
+    font-weight: bold;
+  }
+  .add button:active { background: #1b4772; }
+  .tools { display: flex; justify-content: space-between; margin-top: 4px; }
+  .tools button { min-height: 44px; padding: 0; font-size: 16px; }
+  .tools button:hover { text-decoration: underline; }
+  .tools button:disabled { color: var(--muted); opacity: .6; text-decoration: none; cursor: default; }
+
+  /* Score picker */
+  dialog {
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: var(--bg);
+    color: var(--text);
+  }
+  #back { border: 1px solid var(--link); padding: 12px; }
+  #back svg { fill: currentColor; }
+  .picker { max-width: 560px; padding: 16px 20px calc(16px + env(safe-area-inset-bottom)); }
+  .picker h3 { margin: 0 0 8px; font: bold 17px/1.3 var(--sans); }
+  .grid { display: grid; gap: 7px; align-items: center; }
+  #tricks { grid-template-columns: repeat(6, minmax(0, 1fr)); margin-bottom: 20px; }
+  #bids { grid-template-columns: 20px repeat(5, minmax(0, 1fr)); }
+  .grid button {
+    min-height: 46px;
+    padding: 0;
+    border: 1px solid light-dark(#b9cde0, #3b5168);
+    border-radius: 4px;
+    color: var(--text);
+    font-size: 17px;
+  }
+  .grid button.neg { color: var(--red); }
+  .grid .zero { grid-row: span 2; align-self: stretch; }
+  .grid button:active { background: var(--tint); border-color: var(--link); }
+  @media (hover: hover) { .grid button:hover { background: var(--tint); border-color: var(--link); } }
+  .count { font-weight: bold; }
+  .suit { text-align: center; font-size: 24px; line-height: 1.2; }
+  .suit.nt { font-size: 17px; font-weight: bold; }
+  .suit.red { color: var(--red); }
+  .won { display: flex; align-items: center; justify-content: space-between; margin: 18px 0 0; padding: 0; border: 0; }
+  .won legend { float: left; padding: 0; }
+  .won div { display: flex; }
+  .won label { position: relative; cursor: pointer; }
+  .won input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+  .won span { display: grid; place-items: center; width: 62px; height: 44px; border: 1px solid var(--blue); color: var(--link); }
+  .won label:first-child span { border-radius: 4px 0 0 4px; }
+  .won label:last-child span { border-radius: 0 4px 4px 0; }
+  .won input:checked + span { background: var(--blue); color: #fff; font-weight: bold; }
+  .won input:focus-visible + span { outline: 3px solid var(--link); outline-offset: 2px; }
+</style>
+</head>
+<body>
+
+<div id="card">
+  <header class="masthead">
+    <a class="round" href="/" aria-label="Jeremy Osterhouse's home page">
+      <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="50" fill="#26619c"/><text x="50" y="55" font-family="Lora, Georgia, serif" font-weight="700" font-size="50" fill="#fff" text-anchor="middle" dominant-baseline="middle">JO</text></svg>
+    </a>
+    <h1>500 Scorecard</h1>
+  </header>
+  <main>
+    <div class="pair teams"><h2>Us</h2><h2>Them</h2></div>
+    <div id="scroll"><div id="hands"></div></div>
+    <div class="pair totals" aria-live="polite">
+      <div id="total-us"></div>
+      <div id="total-them"></div>
+    </div>
+    <div class="pair add">
+      <button data-team="us" aria-label="Add score for us">Add score</button>
+      <button data-team="them" aria-label="Add score for them">Add score</button>
+    </div>
+    <div class="tools">
+      <button id="undo">Undo</button>
+      <button id="clear">New game</button>
+    </div>
+  </main>
+</div>
+
+<dialog id="picker" aria-labelledby="picker-title">
+  <header class="masthead">
+    <button id="back" class="round" aria-label="Back">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z"/></svg>
+    </button>
+    <h2 id="picker-title"></h2>
+  </header>
+  <div class="picker">
+    <h3>Tricks</h3>
+    <div class="grid" id="tricks"></div>
+    <h3>Bids</h3>
+    <div class="grid" id="bids"></div>
+    <fieldset class="won">
+      <legend>Did you win your bid?</legend>
+      <div>
+        <label><input type="radio" name="won" id="won" checked><span>Yes</span></label>
+        <label><input type="radio" name="won" id="lost"><span>No</span></label>
+      </div>
+    </fieldset>
+  </div>
+</dialog>
+
+<script>
+  const $ = id => document.getElementById(id);
+  const KEY = '500-scorecard';
+  const SUITS = [['♠', 'Spades'], ['♣', 'Clubs'], ['♦', 'Diamonds'], ['♥', 'Hearts'], ['NT', 'No trump']];
+
+  // Everything that has happened, oldest first: {team, score} or {clear: true}.
+  // The scorecard is whatever follows the last clear, so undo is just a pop,
+  // and it can bring back a game that was cleared by accident.
+  let log = [];
+  try {
+    const saved = JSON.parse(localStorage.getItem(KEY));
+    if (Array.isArray(saved)) log = saved;
+  } catch (e) {}
+
+  const lastClear = () => log.findLastIndex(e => e.clear);
+  const scores = team => log.slice(lastClear() + 1).filter(e => e.team === team).map(e => e.score);
+  const format = n => String(n).replace('-', '\u2212');
+
+  function show(el, n) {
+    el.textContent = n === undefined ? '' : format(n);
+    el.classList.toggle('neg', n < 0);
+  }
+
+  function render() {
+    const us = scores('us'), them = scores('them');
+    const rows = [];
+    for (let i = 0; i < Math.max(us.length, them.length); i++) {
+      const row = document.createElement('div');
+      row.className = 'pair hand';
+      for (const n of [us[i], them[i]]) show(row.appendChild(document.createElement('div')), n);
+      rows.push(row);
+    }
+    $('hands').replaceChildren(...rows);
+    $('scroll').scrollTop = 0;
+    const sum = list => list.reduce((a, b) => a + b, 0);
+    show($('total-us'), sum(us));
+    show($('total-them'), sum(them));
+    $('undo').disabled = !log.length;
+    $('clear').disabled = !rows.length;
+  }
+
+  function update() {
+    try { localStorage.setItem(KEY, JSON.stringify(log)); } catch (e) {}
+    render();
+  }
+
+  // Score picker
+  let team = 'us';
+
+  function scoreButton(parent, value, label) {
+    const b = document.createElement('button');
+    b.dataset.value = value;
+    if (label) b.dataset.label = label;
+    b.onclick = () => {
+      log.push({ team, score: worth(b) });
+      $('picker').close();
+      update();
+    };
+    return parent.appendChild(b);
+  }
+
+  // Only a lost bid counts against you; points for tricks are never negative
+  function worth(b) {
+    const value = +b.dataset.value;
+    return b.closest('#bids') && $('lost').checked ? -value : value;
+  }
+
+  function labelButtons() {
+    for (const b of document.querySelectorAll('.grid button')) {
+      const n = worth(b);
+      show(b, n);
+      if (b.dataset.label) b.setAttribute('aria-label', `${b.dataset.label}, ${n}`);
+    }
+  }
+
+  scoreButton($('tricks'), 0).className = 'zero';
+  for (let n = 10; n <= 100; n += 10) scoreButton($('tricks'), n);
+
+  $('bids').append(document.createElement('span'));
+  for (const [symbol, name] of SUITS) {
+    const s = document.createElement('span');
+    s.className = 'suit' + (symbol === 'NT' ? ' nt' : '♦♥'.includes(symbol) ? ' red' : '');
+    s.title = name;
+    // U+FE0E asks for the plain text glyph instead of an emoji
+    s.textContent = symbol === 'NT' ? symbol : symbol + '\uFE0E';
+    $('bids').append(s);
+  }
+  // 7 spades is 140; each suit up adds 20 and each trick adds 100
+  for (let tricks = 7; tricks <= 10; tricks++) {
+    const s = document.createElement('span');
+    s.className = 'count';
+    s.textContent = tricks;
+    $('bids').append(s);
+    SUITS.forEach(([, name], i) =>
+      scoreButton($('bids'), 140 + (tricks - 7) * 100 + i * 20, `${tricks} ${name}`));
+  }
+
+  for (const b of document.querySelectorAll('[data-team]')) {
+    b.onclick = () => {
+      team = b.dataset.team;
+      $('picker-title').textContent = 'Score for ' + team;
+      $('won').checked = true;
+      labelButtons();
+      $('picker').showModal();
+      $('picker').scrollTop = 0;
+    };
+  }
+  $('won').onchange = $('lost').onchange = labelButtons;
+  $('back').onclick = () => $('picker').close();
+  $('undo').onclick = () => { log.pop(); update(); };
+  $('clear').onclick = () => {
+    log = log.slice(lastClear() + 1);   // only the game being cleared stays undoable
+    log.push({ clear: true });
+    update();
+  };
+
+  render();
+</script>
+</body>
+</html>
