@@ -1,7 +1,7 @@
 ---
 title: Gas Calculator
-url: /gascalc/
-aliases: [/gascalc.html]
+url: /small-websites/gascalc/
+aliases: [/gascalc/, /gascalc.html]
 ---
 <style>
 p {

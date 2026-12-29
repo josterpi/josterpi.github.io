@@ -1,7 +1,7 @@
 ---
 title: RGB Color Mixer
-url: /color-mixer/
-aliases: [/color-mixer.html]
+url: /small-websites/color-mixer/
+aliases: [/color-mixer/, /color-mixer.html]
 ---
   <style>
     .mixer-page {
