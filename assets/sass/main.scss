@@ -8,13 +8,34 @@ $base-line-height: 1.5;
 
 $spacing-unit:     30px;
 
-$text-color:       #111;
-$background-color: #fdfdfd;
 $brand-color:      #26619c;
 
-$grey-color:       #828282;
-$grey-color-light: lighten($grey-color, 40%);
-$grey-color-dark:  darken($grey-color, 25%);
+// Colors that change between light and dark mode
+:root {
+    color-scheme: light dark;
+
+    --text-color:       #111;
+    --background-color: #fdfdfd;
+    --link-color:       #{$brand-color};
+    --visited-color:    purple;
+    --muted-color:      #6b6b6b;
+    --border-color:     #e8e8e8;
+    --code-background:  #eef;
+    --solved-color:     #bced91;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --text-color:       #e8e8e4;
+        --background-color: #1a1a18;
+        --link-color:       #8ab8e8;
+        --visited-color:    #c9a0dc;
+        --muted-color:      #a0a09a;
+        --border-color:     #44443f;
+        --code-background:  #2a2a32;
+        --solved-color:     #3f6b1f;
+    }
+}
 
 // Width of the content area
 $content-width:    800px;

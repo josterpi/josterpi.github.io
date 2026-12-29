@@ -1,5 +1,6 @@
 ---
 title: Jeremy Osterhouse
+description: Jeremy Osterhouse's personal web site.
 last_updated: 12/29/2026
 ---
 

@@ -12,20 +12,25 @@
   <link rel="stylesheet" href="{{ $sass.RelPermalink }}">
   <link rel="canonical" href="{{ .Permalink }}">
   <link rel="alternate" type="application/rss+xml" title="{{ .Site.Title }}" href="{{ "/feed.xml" | absURL }}" />
+  {{ block "head" . }}{{ end }}
 </head>
 
   <body>
-<header class="site-header">
+{{ block "header" . }}<header class="site-header">
   <a href="{{ .Site.BaseURL }}"><img src="/media/jo-circle.svg" alt="{{ .Site.Params.author }}"></a>
   <h1 class="site-title"><a href="{{ .Site.BaseURL }}">{{ .Site.Params.author }}</a></h1>
-</header>
+</header>{{ end }}
     <div id="content">
         {{ block "main" . }}{{ end }}
     </div>
 
 <footer class="site-footer">
   &copy; 2006&ndash;{{ now.Format "2006" }} {{ .Site.Params.author }}
+  {{- with .Params.last_updated }}<br>
+  Last updated: {{ . }}
+  {{- end }}
 </footer>
+{{ block "scripts" . }}{{ end }}
 
   </body>
 

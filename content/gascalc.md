@@ -22,10 +22,10 @@ input {
     text-decoration: none;
 }
 #content a:visited {
-    color: blue;
+    color: var(--link-color);
 }
 .solved {
-    background-color: #BCED91;
+    background-color: var(--solved-color);
 }
 
 </style>

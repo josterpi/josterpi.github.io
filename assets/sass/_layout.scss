@@ -14,6 +14,19 @@
     }
 }
 
+// The home page has a photo and a bigger name
+.site-header-home {
+    grid-template-columns: 120px auto;
+
+    img {
+        width: auto;
+    }
+
+    .site-title {
+        font-size: 2.5em;
+    }
+}
+
 .site-title {
     font-family: 'Lora', Verdana, Arial, sans-serif;
     font-weight: bold;
@@ -24,8 +37,13 @@
 
     &,
     &:visited {
-        color: $text-color;
+        color: var(--text-color);
         text-decoration: none;
+    }
+
+    // Don't turn the site name purple once the home page is visited
+    a:visited:not(:hover) {
+        color: var(--link-color);
     }
 }
 
@@ -36,7 +54,7 @@
  */
 .site-footer {
     color: white;
-    background-color: #26619c;
+    background-color: $brand-color;
     border-top: 1px solid #888;
     padding: ($spacing-unit / 2) 0;
     font-size: $small-font-size;
@@ -56,7 +74,6 @@
     margin-left: 20px;
     max-width: 800px;
     padding: 0px;
-    background-color: #ffffff;    
 }
 
 .page-content {
@@ -78,7 +95,7 @@
 
 .post-meta {
     font-size: $small-font-size;
-    color: $grey-color;
+    color: var(--muted-color);
 }
 
 .post-link {
