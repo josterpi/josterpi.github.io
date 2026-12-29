@@ -8,7 +8,7 @@
   <title>{{ if .Title }}{{ .Title }}{{ else }}{{ .Site.Title }}{{ end }}</title>
   <meta name="description" content="{{ if .Description }}{{ .Description }}{{ else if .Summary }}{{ .Summary | plainify | truncate 160 }}{{ else }}{{ .Site.Params.description }}{{ end }}">
 
-  {{ $sass := resources.Get "sass/main.scss" | css.Sass | resources.Minify | resources.Fingerprint }}
+  {{ $sass := resources.Get "sass/main.scss" | css.Sass | resources.Fingerprint }}
   <link rel="stylesheet" href="{{ $sass.RelPermalink }}">
   <link rel="canonical" href="{{ .Permalink }}">
   <link rel="alternate" type="application/rss+xml" title="{{ .Site.Title }}" href="{{ "/feed.xml" | absURL }}" />
