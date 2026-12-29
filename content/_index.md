@@ -23,7 +23,6 @@ last_updated: 12/29/2026
  - [GasCalc](/small-websites/gascalc/) is a minimalist gas cost calculator. Fill in three of MPG, price of gas, miles, and total cost and solve for the final variable.
  - [Talk Timer](/small-websites/talktimer/) Uses a pie chart to put on a screen for a speaker to see how much time they have left. Useful for lightning talks. Configurable for duration and wrap-up warning time.
  - [Christmas Carols](/carols/) is a mobile-optimized Christmas carol songbook that has all of the carols that I want to sing in one place and skips the 75 carols that I'm not interested in. [Advent Carols](carols/advent/) are also available.
- - [RGB Color Mixer](/small-websites/color-mixer/) has sliders for red, green, and blue and shows the resulting color. It is intended as a demo for kids rather than being a color picker.
  - [500 Scorecard](/small-websites/500-scorecard/) keeps score for the card game 500, since I enjoy playing but can never remember how the scoring works.
  - [All small websites](/small-websites/)
 
@@ -32,7 +31,8 @@ last_updated: 12/29/2026
  - [Blog](/blog/) to capture thoughts and quotes.
  - I moved this web site to [Github Pages](https://pages.github.com/): [josterpi.github.io](https://github.com/josterpi/josterpi.github.io)
  - I typeset my resume with LaTeX. Here are some <a href="/latex-notes.html">notes</a> on LaTeX.
- - <a href="http://www.vim.org/">Vim</a> is my editor of choice and <a href="vim-tips.html">here</a> are some tips that I've been putting together for a while.
+ - <a href="http://www.vim.org/">Vim</a> was my editor of choice and <a href="vim-tips.html">here</a> are some tips that I've been putting together for a while. More recently, I've been using neovim.
+ - I've been using emacs since 2013. My [config](https://github.com/josterpi/emacs.d) is available on Github and has evolved over the years. [Org-mode](https://orgmode.org/) is excellent.
  - I am presently spending a lot of time working with <a href="http://www.djangoproject.com">Django</a> and having a blast.
  - I worked on <a href="http://www.chipmark.com/">Chipmark</a> during the 2005-2006 school year
  - I've been working with <a href="http://www.drupal.org">Drupal</a> since 2004 and I know it pretty well. Most times, the code is a real pleasure to work with.
