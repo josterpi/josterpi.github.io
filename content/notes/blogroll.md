@@ -1,5 +1,6 @@
 ---
 last_updated: 2026-12-29
+title: Blogroll
 ---
 
 These are the writers who I have read over the years. Some of them were influential in the past. Others are writing interesting things today. In either case, they've stood the test of time.
